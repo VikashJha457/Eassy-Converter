@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Image to PDF | Eassy Converter</title>
+<style>
+:root{color-scheme:light;--bg:#f3f4ff;--card:#fff;--ink:#0f172a;--line:#dfe1fb;--acc:#6d28d9}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0b1020;--card:#151c34;--ink:#eef0ff;--line:#2a345a;--acc:#b794ff}}
+*{box-sizing:border-box;margin:0;padding:0}body{font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:16px}
+main{max-width:640px;margin:auto}nav{margin-bottom:24px;font-weight:700}a{color:var(--acc);text-decoration:none}
+h1{font-size:1.8rem;text-align:center}p{text-align:center;margin:8px 0 18px}
+#drop{display:block;padding:36px 16px;text-align:center;border:2px dashed var(--acc);border-radius:18px;background:var(--card);cursor:pointer;font-weight:600}
+#drop:focus-within{outline:3px solid #f59e0b}#file{position:absolute;opacity:0;width:1px}
+ol{list-style:none;margin:16px 0}li{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px}
+li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button{font:inherit;min-width:40px;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
+button:disabled{opacity:.4}#go{width:100%;border:0;background:linear-gradient(90deg,#4f2bd9,#9333ea);color:#fff;font-weight:700;padding:12px}
+.ad{max-width:728px;margin:24px auto;min-height:100px;display:grid;place-items:center;border:2px dashed var(--line);border-radius:12px;font-size:.8rem;opacity:.7}
+@media(max-width:480px){h1{font-size:1.45rem}li{flex-wrap:wrap}li span{flex-basis:100%}li button{flex:1}}
+select{font:inherit;width:100%;padding:10px;margin:0 0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}li img{width:44px;height:44px;object-fit:cover;border-radius:6px}@media(max-width:480px){li span{flex-basis:calc(100% - 56px)}}
+</style></head><body><main>
+<nav><a href="index.html">Eassy Converter</a> / Image to PDF</nav>
+<aside class="ad">Advertisement</aside>
+<h1>Image to PDF</h1><p>Turn JPG, PNG, WebP, GIF, BMP, SVG, AVIF, HEIC and TIFF images into one PDF. Your images stay on your device.</p>
+<label id="drop">Choose images or drop them here<input id="file" type="file" accept="image/*,.heic,.heif,.tif,.tiff" multiple></label>
+<ol id="list"></ol>
+<label>Page size<select id="size"><option value="fit">Same as image</option><option value="a4">A4</option></select></label>
+<label>Margin<select id="margin"><option value="0">No margin</option><option value="24" selected>Small</option><option value="48">Large</option></select></label>
+<button id="go" disabled>Create PDF</button><p id="msg" role="status"></p>
+<aside class="ad">Advertisement</aside></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);let files=[],busy=false;
+const say=t=>$('#msg').textContent=t;
+const load=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.append(s)});
+const decode=blob=>new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(blob);i.onload=()=>{URL.revokeObjectURL(u);ok(i)};i.onerror=()=>{URL.revokeObjectURL(u);no()};i.src=u});
+const toBlob=(c,type)=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(),type,.92));
+function canvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+async function prepare(f){
+if(/\.(heic|heif)$/i.test(f.name)){try{return[await decode(f)]}catch(e){if(!window.heic2any)await load('https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js');return[await decode([await heic2any({blob:f,toType:'image/jpeg'})].flat()[0])]}}
+if(/\.tiff?$/i.test(f.name)){if(!window.pako)await load('https://cdnjs.cloudflare.com/ajax/libs/pako/1.0.11/pako.min.js');if(!window.UTIF)await load('https://cdn.jsdelivr.net/npm/utif@3.1.0/UTIF.js');
+const buf=await f.arrayBuffer();return UTIF.decode(buf).filter(p=>p.t256).map(p=>{UTIF.decodeImage(buf,p);const c=canvas(p.width,p.height);c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(UTIF.toRGBA8(p)),p.width,p.height),0,0);return c})}
+return[await decode(f)]}
+function btn(t,label,off,fn){const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-label',label);b.disabled=off||busy;b.onclick=fn;return b}
+function move(i,d){[files[i],files[i+d]]=[files[i+d],files[i]];draw()}
+function draw(){const L=$('#list');L.innerHTML='';files.forEach((x,i)=>{const li=document.createElement('li'),img=document.createElement('img'),s=document.createElement('span');img.src=x.thumb;img.alt='';s.textContent=(i+1)+'. '+x.name;
+li.append(img,s,btn('↑','Move up',!i,()=>move(i,-1)),btn('↓','Move down',i==files.length-1,()=>move(i,1)),btn('✕','Remove',false,()=>{files.splice(i,1);draw()}));L.append(li)});$('#go').disabled=busy||!files.length}
+async function add(list){if(busy)return;busy=true;draw();const bad=[];
+for(const f of [...list]){say('Reading '+f.name+'...');try{const pics=await prepare(f);if(!pics.length)throw 0;
+pics.forEach((p,n)=>{const w=p.naturalWidth||p.width||1000,h=p.naturalHeight||p.height||1000,k=Math.min(1,3500/Math.max(w,h)),c=canvas(Math.round(w*k),Math.round(h*k));c.getContext('2d').drawImage(p,0,0,c.width,c.height);
+const t=canvas(88,88),side=Math.min(c.width,c.height);t.getContext('2d').drawImage(c,(c.width-side)/2,(c.height-side)/2,side,side,0,0,88,88);
+files.push({name:f.name+(pics.length>1?' (page '+(n+1)+')':''),c,png:/png|gif|svg/i.test(f.type),thumb:t.toDataURL()})})}catch(e){bad.push(f.name)}}
+busy=false;say(bad.length?'Could not open: '+bad.join(', '):'');draw()}
+$('#file').onchange=e=>{add([...e.target.files]);e.target.value=''};
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();add([...e.dataTransfer.files])});
+$('#go').onclick=async()=>{busy=true;draw();say('Creating your PDF...');
+try{const doc=await PDFLib.PDFDocument.create(),m=+$('#margin').value;
+for(const x of files){let c=x.c;if(!x.png){c=canvas(x.c.width,x.c.height);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(x.c,0,0)}
+const data=await(await toBlob(c,x.png?'image/png':'image/jpeg')).arrayBuffer(),img=x.png?await doc.embedPng(data):await doc.embedJpg(data);
+let W,H,w,h;if($('#size').value=='a4'){[W,H]=c.width>c.height?[842,595]:[595,842];const k=Math.min((W-2*m)/c.width,(H-2*m)/c.height);w=c.width*k;h=c.height*k}else{w=c.width*.75;h=c.height*.75;W=w+2*m;H=h+2*m}
+doc.addPage([W,H]).drawImage(img,{x:(W-w)/2,y:(H-h)/2,width:w,height:h})}
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([await doc.save()],{type:'application/pdf'}));a.download='images.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);say('Done. Your PDF is downloading.')}
+catch(e){say('Could not create the PDF. Try fewer or smaller images.')}
+busy=false;draw()};
+</script></body></html>

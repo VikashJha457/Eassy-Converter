@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Split PDF | Eassy Converter</title>
+<style>
+:root{color-scheme:light;--bg:#f3f4ff;--card:#fff;--ink:#0f172a;--line:#dfe1fb;--acc:#6d28d9}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0b1020;--card:#151c34;--ink:#eef0ff;--line:#2a345a;--acc:#b794ff}}
+*{box-sizing:border-box;margin:0;padding:0}body{font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:16px}
+main{max-width:640px;margin:auto}nav{margin-bottom:24px;font-weight:700}a{color:var(--acc);text-decoration:none}
+h1{font-size:1.8rem;text-align:center}p{text-align:center;margin:8px 0 18px}
+#drop{display:block;padding:36px 16px;text-align:center;border:2px dashed var(--acc);border-radius:18px;background:var(--card);cursor:pointer;font-weight:600}
+#drop:focus-within{outline:3px solid #f59e0b}#file{position:absolute;opacity:0;width:1px}
+ol{list-style:none;margin:16px 0}li{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px}
+li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button{font:inherit;min-width:40px;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
+button:disabled{opacity:.4}#go{width:100%;border:0;background:linear-gradient(90deg,#4f2bd9,#9333ea);color:#fff;font-weight:700;padding:12px}
+.ad{max-width:728px;margin:24px auto;min-height:100px;display:grid;place-items:center;border:2px dashed var(--line);border-radius:12px;font-size:.8rem;opacity:.7}
+@media(max-width:480px){h1{font-size:1.45rem}li{flex-wrap:wrap}li span{flex-basis:100%}li button{flex:1}}
+input[type=text]{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+fieldset{border:0;margin:16px 0;display:grid;gap:10px}[hidden]{display:none!important}
+</style></head><body><main>
+<nav><a href="index.html">Eassy Converter</a> / Split PDF</nav>
+<aside class="ad">Advertisement</aside>
+<h1>Split PDF</h1><p>Take out the pages you need, or save every page separately. Your file stays on your device.</p>
+<label id="drop">Choose a PDF file or drop it here<input id="file" type="file" accept="application/pdf,.pdf"></label>
+<p id="info"></p>
+<fieldset id="opts" hidden>
+<label><input type="radio" name="mode" value="range" checked> Extract selected pages into one PDF</label>
+<input id="range" type="text" inputmode="text" aria-label="Page numbers" placeholder="Example: 1-3, 5, 8">
+<label><input type="radio" name="mode" value="all"> Save every page as its own PDF (ZIP file)</label></fieldset>
+<button id="go" disabled>Split and download</button><p id="msg" role="status"></p>
+<aside class="ad">Advertisement</aside></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);let src=null,base='';
+const say=t=>$('#msg').textContent=t;
+async function load(f){if(!f)return;src=null;$('#go').disabled=true;$('#opts').hidden=true;$('#info').textContent='';say('Opening...');
+try{src=await PDFLib.PDFDocument.load(await f.arrayBuffer());base=f.name.replace(/\.pdf$/i,'');
+$('#info').textContent=f.name+': '+src.getPageCount()+' pages';$('#opts').hidden=false;$('#go').disabled=false;say('')}
+catch(x){say('This PDF could not be opened. It may be password-protected or damaged.')}}
+$('#file').onchange=e=>{load(e.target.files[0]);e.target.value=''};
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();load(e.dataTransfer.files[0])});
+$('#range').onfocus=()=>$('[value=range]').checked=true;
+function parse(text,max){const out=[];for(const part of text.split(',')){const m=part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);if(!m)return null;
+const a=+m[1],b=+(m[2]||m[1]);if(a<1||b>max||a>b)return null;for(let i=a;i<=b;i++)out.push(i-1)}return out}
+async function make(pages){const d=await PDFLib.PDFDocument.create();(await d.copyPages(src,pages)).forEach(p=>d.addPage(p));return d.save()}
+function save(data,type,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+$('#go').onclick=async()=>{const n=src.getPageCount(),all=$('[value=all]').checked,list=all?null:parse($('#range').value,n);
+if(!all&&!list){say('Enter page numbers from 1 to '+n+', like 1-3, 5.');return}
+$('#go').disabled=true;say('Splitting...');
+try{if(all){const z=new JSZip();for(let i=0;i<n;i++)z.file(base+'-page-'+(i+1)+'.pdf',await make([i]));save(await z.generateAsync({type:'uint8array'}),'application/zip',base+'-pages.zip')}
+else save(await make(list),'application/pdf',base+'-selected.pdf');say('Done. Your download has started.')}
+catch(x){say('Could not split this PDF.')}
+$('#go').disabled=false};
+</script></body></html>

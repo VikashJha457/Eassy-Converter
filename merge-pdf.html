@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merge PDF | Eassy Converter</title>
+<style>
+:root{color-scheme:light;--bg:#f3f4ff;--card:#fff;--ink:#0f172a;--line:#dfe1fb;--acc:#6d28d9}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0b1020;--card:#151c34;--ink:#eef0ff;--line:#2a345a;--acc:#b794ff}}
+*{box-sizing:border-box;margin:0;padding:0}body{font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:16px}
+main{max-width:640px;margin:auto}nav{margin-bottom:24px;font-weight:700}a{color:var(--acc);text-decoration:none}
+h1{font-size:1.8rem;text-align:center}p{text-align:center;margin:8px 0 18px}
+#drop{display:block;padding:36px 16px;text-align:center;border:2px dashed var(--acc);border-radius:18px;background:var(--card);cursor:pointer;font-weight:600}
+#drop:focus-within{outline:3px solid #f59e0b}#file{position:absolute;opacity:0;width:1px}
+ol{list-style:none;margin:16px 0}li{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px}
+li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button{font:inherit;min-width:40px;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
+button:disabled{opacity:.4}#go{width:100%;border:0;background:linear-gradient(90deg,#4f2bd9,#9333ea);color:#fff;font-weight:700;padding:12px}
+.ad{max-width:728px;margin:24px auto;min-height:100px;display:grid;place-items:center;border:2px dashed var(--line);border-radius:12px;font-size:.8rem;opacity:.7}
+@media(max-width:480px){h1{font-size:1.45rem}li{flex-wrap:wrap}li span{flex-basis:100%}li button{flex:1}}
+</style></head><body><main>
+<nav><a href="index.html">Eassy Converter</a> / Merge PDF</nav>
+<aside class="ad">Advertisement</aside>
+<h1>Merge PDF files</h1><p>Add your PDFs, set the order and download one file. Your files stay on your device.</p>
+<label id="drop">Choose PDF files or drop them here<input id="file" type="file" accept="application/pdf,.pdf" multiple></label>
+<ol id="list"></ol><button id="go" disabled>Merge and download</button><p id="msg" role="status"></p><aside class="ad">Advertisement</aside></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);let files=[],busy=false;
+const say=t=>$('#msg').textContent=t;
+function btn(text,label,off,fn){const b=document.createElement('button');b.textContent=text;b.setAttribute('aria-label',label);b.disabled=off||busy;b.onclick=fn;return b}
+function move(i,d){[files[i],files[i+d]]=[files[i+d],files[i]];draw()}
+function draw(){const L=$('#list');L.innerHTML='';files.forEach((f,i)=>{const li=document.createElement('li'),s=document.createElement('span');
+s.textContent=(i+1)+'. '+f.name+' ('+(f.size/1048576).toFixed(2)+' MB)';
+li.append(s,btn('↑','Move up',!i,()=>move(i,-1)),btn('↓','Move down',i==files.length-1,()=>move(i,1)),btn('✕','Remove',false,()=>{files.splice(i,1);draw()}));L.append(li)});
+$('#go').disabled=busy||files.length<2}
+function add(list){if(busy)return;const ok=[...list].filter(f=>/\.pdf$/i.test(f.name)||f.type=='application/pdf');files.push(...ok);say(ok.length<list.length?'Only PDF files were added.':'');draw()}
+$('#file').onchange=e=>{add(e.target.files);e.target.value=''};
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();add(e.dataTransfer.files)});
+$('#go').onclick=async()=>{busy=true;draw();say('Merging...');let name='';
+try{const{PDFDocument}=PDFLib,out=await PDFDocument.create();
+for(const f of files){name=f.name;const src=await PDFDocument.load(await f.arrayBuffer());(await out.copyPages(src,src.getPageIndices())).forEach(p=>out.addPage(p))}
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([await out.save()],{type:'application/pdf'}));a.download='merged.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+say('Done. '+out.getPageCount()+' pages saved as merged.pdf.')}
+catch(x){say('Could not merge. Check "'+name+'": it may be password-protected or damaged.')}
+busy=false;draw()};
+</script></body></html>
