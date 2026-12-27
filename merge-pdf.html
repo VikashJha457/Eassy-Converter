@@ -14,6 +14,7 @@ li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:no
 button{font:inherit;min-width:40px;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
 button:disabled{opacity:.4}#go{width:100%;border:0;background:linear-gradient(90deg,#4f2bd9,#9333ea);color:#fff;font-weight:700;padding:12px}
 
+
 .ad{
   width:100%;
   max-width:728px;
@@ -24,10 +25,14 @@ button:disabled{opacity:.4}#go{width:100%;border:0;background:linear-gradient(90
   align-items:center;
   overflow:hidden;
 }
-.ad-mobile{display:none}
-.ad-desktop{display:flex}
 
 @media(max-width:767px){
+  .ad{
+    max-width:320px;
+    min-height:50px;
+  }
+}
+{
   .ad-desktop{display:none}
   .ad-mobile{display:flex;max-width:320px;min-height:50px}
 }
@@ -36,31 +41,37 @@ button:disabled{opacity:.4}#go{width:100%;border:0;background:linear-gradient(90
 </style></head><body><main>
 <nav><a href="index.html">Eassy Converter</a> / Merge PDF</nav>
 
-<aside class="ad ad-desktop">
-  <script>
-    atOptions = {
-      'key' : '68c706fec597aa27bcca2f392a177553',
-      'format' : 'iframe',
-      'height' : 90,
-      'width' : 728,
-      'params' : {}
-    };
-  </script>
-  <script data-cfasync="false" src="https://bauval.org/22/68c706fec597aa27bcca2f392a177553/invoke.js"></script>
-</aside>
 
-<aside class="ad ad-mobile">
-  <script>
-    atOptions = {
-      'key' : '82bad24a463ebd6ff0ef247397695cab',
-      'format' : 'iframe',
-      'height' : 50,
-      'width' : 320,
-      'params' : {}
-    };
-  </script>
-  <script data-cfasync="false" src="https://bauval.org/22/82bad24a463ebd6ff0ef247397695cab/invoke.js"></script>
-</aside>
+<!-- Responsive Adsterra Ad -->
+<div id="ad-slot" class="ad"></div>
+
+<script>
+(function(){
+  const mobile = window.matchMedia("(max-width: 767px)").matches;
+
+  const config = mobile ? {
+    key: "82bad24a463ebd6ff0ef247397695cab",
+    format: "iframe",
+    height: 50,
+    width: 320,
+    params: {}
+  } : {
+    key: "68c706fec597aa27bcca2f392a177553",
+    format: "iframe",
+    height: 90,
+    width: 728,
+    params: {}
+  };
+
+  window.atOptions = config;
+
+  const script = document.createElement("script");
+  script.setAttribute("data-cfasync", "false");
+  script.src = "https://bauval.org/22/" + config.key;
+
+  document.getElementById("ad-slot").appendChild(script);
+})();
+</script>
 
 <h1>Merge PDF files</h1><p>Add your PDFs, set the order and download one file. Your files stay on your device.</p>
 <label id="drop">Choose PDF files or drop them here<input id="file" type="file" accept="application/pdf,.pdf" multiple></label>
