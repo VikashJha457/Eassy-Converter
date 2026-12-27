@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Image Converter</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap">
+<meta name="claude:search" content="An image converter that saves images as BMP, EPS, HDR, GIF, ICO, JPG, PNG, SVG, TGA, TIFF, WBMP or WebP. Add several images, resize, rotate or mirror them, then download one at a time or all as a ZIP.">
+<style>
+:root{color-scheme:light;--bg:#eef2f6;--card:#fff;--ink:#162033;--mute:#566175;--line:#b9c4d3;--accent:#1f5eff;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#10151f;--card:#1a2130;--ink:#eef2f8;--mute:#a7b2c5;--line:#3a465c;--accent:#7ea2ff;--on:#0c1220}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#10151f;--card:#1a2130;--ink:#eef2f8;--mute:#a7b2c5;--line:#3a465c;--accent:#7ea2ff;--on:#0c1220}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:32px 16px}
+h1{margin:0;font-size:2rem;letter-spacing:-.02em}
+p{color:var(--mute);margin:4px 0 20px}
+#drop{display:block;text-align:center;padding:40px 16px;border:2px dashed var(--line);border-radius:14px;background:var(--card);cursor:pointer}
+#drop.over,#drop:focus-within{border-color:var(--accent);outline:2px solid var(--accent)}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+.opts{display:flex;flex-wrap:wrap;gap:20px;margin:16px 0}
+.opts label{display:flex;align-items:center;gap:8px}
+ul{list-style:none;padding:0;margin:0}
+li{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:12px;padding:10px;margin-bottom:8px}
+li img{width:56px;height:56px;object-fit:contain;border-radius:6px}
+li div{flex:1;min-width:0;overflow-wrap:anywhere}
+small{display:block;color:var(--mute)}
+button{font:inherit;border:0;border-radius:8px;padding:8px 14px;background:var(--accent);color:var(--on);cursor:pointer}
+#msg{margin-top:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.row button{border:2px solid var(--accent)}
+.row .mode{flex:1 1 140px;font-weight:700}
+.row .mode[aria-pressed=false],.alt{background:transparent;color:var(--ink)}
+[hidden]{display:none!important}
+select{font:inherit}
+button:disabled{opacity:.45;cursor:default}
+:root{--bg:#f3f1ff;--card:#fff;--ink:#1d1640;--mute:#5d5780;--line:#cbc4f0;--accent:#5b3df5;--on:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#120f24;--card:#1e1a38;--ink:#f1efff;--mute:#aca6d0;--line:#443c70;--accent:#a996ff;--on:#140f2e}}
+:root[data-theme="dark"]{--bg:#120f24;--card:#1e1a38;--ink:#f1efff;--mute:#aca6d0;--line:#443c70;--accent:#a996ff;--on:#140f2e}
+body{font-family:Outfit,system-ui,sans-serif}
+main{max-width:720px}
+header{background:linear-gradient(120deg,#4527d9,#8b2fd0 60%,#c4307e);color:#fff;border-radius:24px;padding:32px 24px;margin-bottom:20px;text-align:center}
+header h1{font-size:clamp(2rem,8vw,3rem);line-height:1.1}
+header p{color:#fff;margin:8px 0 0}
+main>.row:first-of-type{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+.row .mode{flex:none;border:1px solid var(--line);padding:12px 4px}
+.row .mode[aria-pressed=false]{background:var(--card)}
+.row .mode[aria-pressed=true]{border-color:var(--accent)}
+.row .mode:hover{border-color:var(--accent)}
+#drop{padding:48px 16px;border-radius:20px;font-size:1.15rem;font-weight:600}
+#drop::before{content:"🖼️";display:block;font-size:2.8rem}
+#drop:hover{border-color:var(--accent)}
+.opts{background:var(--card);border-radius:16px;padding:14px 16px}
+.opts .opts{padding:0}
+input,select{accent-color:var(--accent)}
+select{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:4px}
+button{border-radius:10px;font-weight:600}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+li{border:1px solid var(--line)}
+main>.row:first-of-type{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:560px){
+main{padding:16px 12px}
+header{padding:22px 14px;border-radius:18px}
+main>.row:first-of-type{gap:6px}
+.row .mode{font-size:.82rem;line-height:1.25;min-height:52px;padding:6px 2px}
+#drop{padding:32px 12px;font-size:1rem}
+.opts{flex-direction:column;align-items:stretch;gap:12px}
+.opts label{flex-wrap:wrap;justify-content:space-between}
+main>.row:nth-of-type(2) button{flex:1 1 100%;min-height:46px}
+li{flex-wrap:wrap}
+li div{flex:1 1 60%}
+li button{flex:1;min-height:44px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Image Converter</h1>
+<p>Choose a format, then add your images. They stay on your device.</p>
+</header>
+<div class="row">
+<button class="mode" data-m="jpg" aria-pressed="true">Convert to JPG</button>
+<button class="mode" data-m="png" aria-pressed="false">Convert to PNG</button>
+<button class="mode" data-m="svg" aria-pressed="false">Convert to SVG</button>
+<button class="mode" data-m="gif" aria-pressed="false">Convert to GIF</button>
+<button class="mode" data-m="bmp" aria-pressed="false">Convert to BMP</button>
+<button class="mode" data-m="eps" aria-pressed="false">Convert to EPS</button>
+<button class="mode" data-m="hdr" aria-pressed="false">Convert to HDR</button>
+<button class="mode" data-m="ico" aria-pressed="false">Convert to ICO</button>
+<button class="mode" data-m="tga" aria-pressed="false">Convert to TGA</button>
+<button class="mode" data-m="tif" aria-pressed="false">Convert to TIFF</button>
+<button class="mode" data-m="wbmp" aria-pressed="false">Convert to WBMP</button>
+<button class="mode" data-m="webp" aria-pressed="false">Convert to WebP</button>
+</div>
+<label id="drop">Drop images here, or tap to choose
+<input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" multiple></label>
+<div class="opts">
+<label>Size <select id="size"><option value="1">100%</option><option value="0.75">75%</option><option value="0.5">50%</option><option value="0.25">25%</option></select></label>
+<label>Rotate <select id="rot"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></label>
+<label><input id="flip" type="checkbox"> Mirror</label>
+<span id="jpg" class="opts" style="margin:0">
+<label>Quality <input id="q" type="range" min="40" max="100" value="92"><span id="qv">92%</span></label>
+<label id="fill">Fill for transparency <input id="bg" type="color" value="#ffffff"></label>
+</span>
+</div>
+<div class="row">
+<button id="all" disabled>Download all as ZIP</button>
+<button id="clear" class="alt" disabled>Clear all</button>
+</div>
+<ul id="list"></ul>
+<div id="msg" role="status"></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+let mode="image/jpeg",outs=[];
+const $=id=>document.getElementById(id),files=[];
+const dl=window.claude?.use?claude.use("downloads").catch(()=>null):Promise.resolve(null);
+const kb=n=>n>1048576?(n/1048576).toFixed(1)+" MB":Math.ceil(n/1024)+" KB";
+let run=0;
+
+const keepAlpha=["png","webp","svg","ico","tga"];
+const enc=new TextEncoder();
+function bytes(n){const a=new Uint8Array(n);return[a,new DataView(a.buffer)]}
+const encoders={
+  bmp({data},w,h){
+    const row=(w*3+3)&~3,[a,v]=bytes(54+row*h);
+    a.set([66,77]);v.setUint32(2,a.length,true);v.setUint32(10,54,true);v.setUint32(14,40,true);
+    v.setInt32(18,w,true);v.setInt32(22,h,true);v.setUint16(26,1,true);v.setUint16(28,24,true);
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;a.set([data[i+2],data[i+1],data[i]],54+(h-1-y)*row+x*3)}
+    return[a];
+  },
+  tga({data},w,h){
+    const[a,v]=bytes(18+w*h*4);a[2]=2;v.setUint16(12,w,true);v.setUint16(14,h,true);a[16]=32;a[17]=40;
+    for(let i=0;i<w*h*4;i+=4)a.set([data[i+2],data[i+1],data[i],data[i+3]],18+i);
+    return[a];
+  },
+  tif({data},w,h){
+    const n=10,off=8+2+n*12+4,[a,v]=bytes(off+6+w*h*3);
+    a.set([73,73,42,0,8]);v.setUint16(8,n,true);
+    [[256,4,1,w],[257,4,1,h],[258,3,3,off],[259,3,1,1],[262,3,1,2],[273,4,1,off+6],[277,3,1,3],[278,4,1,h],[279,4,1,w*h*3],[284,3,1,1]]
+    .forEach(([t,type,c,val],k)=>{const p=10+k*12;v.setUint16(p,t,true);v.setUint16(p+2,type,true);v.setUint32(p+4,c,true);v.setUint32(p+8,val,true)});
+    [8,8,8].forEach((b,k)=>v.setUint16(off+k*2,b,true));
+    for(let i=0;i<w*h;i++)a.set(data.subarray(i*4,i*4+3),off+6+i*3);
+    return[a];
+  },
+  wbmp({data},w,h){
+    const num=n=>{const o=[n&127];while(n>>=7)o.unshift((n&127)|128);return o};
+    const row=Math.ceil(w/8),px=new Uint8Array(row*h);
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(data[i]*.299+data[i+1]*.587+data[i+2]*.114>127)px[y*row+(x>>3)]|=128>>(x&7)}
+    return[new Uint8Array([0,0,...num(w),...num(h)]),px];
+  },
+  gif({data},w,h){
+    if(w>65535||h>65535)throw new Error("too large");
+    const pal=new Uint8Array(768);
+    for(let i=0;i<256;i++)pal.set([(i>>5)*255/7,((i>>2)&7)*255/7,(i&3)*85],i*3);
+    const out=[];let bits=0,len=0;
+    const code=c=>{bits|=c<<len;len+=9;while(len>=8){out.push(bits&255);bits>>=8;len-=8}};
+    for(let p=0;p<w*h;p++){
+      if(p%250===0)code(256);
+      const i=p*4;code((Math.round(data[i]*7/255)<<5)|(Math.round(data[i+1]*7/255)<<2)|Math.round(data[i+2]*3/255));
+    }
+    code(257);if(len)out.push(bits&255);
+    const lo=n=>[n&255,n>>8],blocks=[];
+    for(let i=0;i<out.length;i+=255){const part=out.slice(i,i+255);blocks.push(new Uint8Array([part.length,...part]))}
+    return[enc.encode("GIF89a"),new Uint8Array([...lo(w),...lo(h),247,0,0]),pal,new Uint8Array([44,0,0,0,0,...lo(w),...lo(h),0,8]),...blocks,new Uint8Array([0,59])];
+  },
+  hdr({data},w,h){
+    const px=new Uint8Array(w*h*4),lin=c=>Math.pow(c/255,2.2);
+    for(let i=0;i<px.length;i+=4){
+      const rgb=[lin(data[i]),lin(data[i+1]),lin(data[i+2])],m=Math.max(...rgb);
+      if(m<1e-32)continue;
+      const e=Math.floor(Math.log2(m))+1,f=256/2**e;
+      px.set([rgb[0]*f,rgb[1]*f,rgb[2]*f,e+128],i);
+    }
+    return[enc.encode(`#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y ${h} +X ${w}\n`),px];
+  },
+  eps({data},w,h){
+    const hex=[...Array(256)].map((_,n)=>n.toString(16).padStart(2,"0"));
+    const parts=[`%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 ${w} ${h}\n/s ${w*3} string def\n${w} ${h} scale\n${w} ${h} 8 [${w} 0 0 -${h} 0 ${h}]\n{currentfile s readhexstring pop} false 3 colorimage\n`];
+    for(let y=0;y<h;y++){let line="";for(let x=0;x<w;x++){const i=(y*w+x)*4;line+=hex[data[i]]+hex[data[i+1]]+hex[data[i+2]]}parts.push(line+"\n")}
+    parts.push("showpage\n%%EOF\n");return parts;
+  }
+};
+const toBlob=(c,type)=>new Promise((res,rej)=>c.toBlob(b=>b&&b.type===type?res(b):rej(new Error("unsupported")),type,$("q").value/100));
+
+async function convert(file){
+  const bmp=await createImageBitmap(file);
+  const fmt=mode,r=+$("rot").value;
+  let z=+$("size").value;
+  if(fmt==="ico")z=Math.min(z,256/Math.max(bmp.width,bmp.height));
+  const w=Math.max(1,Math.round(bmp.width*z)),h=Math.max(1,Math.round(bmp.height*z));
+  const c=document.createElement("canvas");
+  c.width=r%180?h:w;c.height=r%180?w:h;
+  const x=c.getContext("2d");
+  if(!keepAlpha.includes(fmt)){x.fillStyle=$("bg").value;x.fillRect(0,0,c.width,c.height)}
+  x.translate(c.width/2,c.height/2);
+  if($("flip").checked)x.scale(-1,1);
+  x.rotate(r*Math.PI/180);
+  x.drawImage(bmp,-w/2,-h/2,w,h);
+  const W=c.width,H=c.height;
+  let blob;
+  if(fmt==="png")blob=await toBlob(c,"image/png");
+  else if(fmt==="jpg")blob=await toBlob(c,"image/jpeg");
+  else if(fmt==="webp")blob=await toBlob(c,"image/webp");
+  else if(fmt==="ico"){
+    const png=await toBlob(c,"image/png"),[a,v]=bytes(22);
+    a[2]=1;a[4]=1;a[6]=W&255;a[7]=H&255;v.setUint16(10,1,true);v.setUint16(12,32,true);v.setUint32(14,png.size,true);v.setUint32(18,22,true);
+    blob=new Blob([a,png]);
+  }else if(fmt==="svg")blob=new Blob([`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><image width="${W}" height="${H}" href="${c.toDataURL()}"/></svg>`],{type:"image/svg+xml"});
+  else blob=new Blob(encoders[fmt](x.getImageData(0,0,W,H),W,H));
+  return{blob,name:file.name.replace(/\.[^.]*$/,"")+"."+fmt,preview:c.toDataURL("image/png")};
+}
+
+async function save(out){
+  $("msg").textContent="";
+  const d=await dl;
+  try{
+    if(d){
+      let{name,blob}=out;
+      if(!/\.(png|jpg|webp|gif|svg|tif|zip)$/.test(name)){
+        const z=new JSZip();z.file(name,blob);
+        blob=await z.generateAsync({type:"blob"});name+=".zip";
+      }
+      await d.save({filename:name,data:blob});
+    }
+    else{
+      const a=document.createElement("a");
+      a.href=URL.createObjectURL(out.blob);a.download=out.name;a.click();
+    }
+  }catch(e){$("msg").textContent="The file wasn’t saved. Press Download to try again."}
+}
+
+async function render(){
+  const id=++run,rows=[],done=[];
+  outs=[];$("all").disabled=true;$("clear").disabled=!files.length;
+  $("msg").textContent=files.length?"Converting…":"";
+  for(const f of files){
+    const li=document.createElement("li"),div=document.createElement("div"),s=document.createElement("small");
+    try{
+      const out=await convert(f);
+      const img=new Image();img.src=out.preview;img.alt="";
+      done.push(out);
+      div.textContent=out.name;
+      s.textContent=kb(f.size)+" to "+kb(out.blob.size);
+      const b=document.createElement("button");
+      b.textContent="Download "+mode.toUpperCase();b.onclick=()=>save(out);
+      div.append(s);li.append(img,div,b,remover(f));
+    }catch(e){
+      div.textContent=f.name;
+      s.textContent="Couldn’t convert this image. It may be damaged, too large, or this browser can’t make that format.";
+      div.append(s);li.append(div,remover(f));
+    }
+    if(id!==run)return;
+    rows.push(li);
+  }
+  $("list").replaceChildren(...rows);
+  outs=done;$("all").disabled=!outs.length||!window.JSZip;
+  const total=done.reduce((n,o)=>n+o.blob.size,0);
+  $("msg").textContent=done.length?done.length+" ready, "+kb(total)+" in total.":"";
+}
+
+function remover(f){
+  const b=document.createElement("button");
+  b.textContent="✕";b.className="alt";b.setAttribute("aria-label","Remove "+f.name);
+  b.onclick=()=>{files.splice(files.indexOf(f),1);render()};
+  return b;
+}
+document.addEventListener("paste",e=>{if(e.clipboardData.files.length)add(e.clipboardData.files)});
+
+function add(list){
+  const ok=[...list].filter(f=>/^image\/(png|jpeg|webp|gif|bmp)$/.test(f.type));
+  files.push(...ok);
+  render().then(()=>{if(ok.length<list.length)$("msg").textContent="Only PNG, JPG, WebP, GIF and BMP files can be added."});
+}
+$("file").onchange=e=>{add(e.target.files);e.target.value=""};
+["dragover","drop","dragleave"].forEach(t=>$("drop").addEventListener(t,e=>{
+  e.preventDefault();
+  $("drop").classList.toggle("over",t==="dragover");
+  if(t==="drop")add(e.dataTransfer.files);
+}));
+$("q").oninput=()=>$("qv").textContent=$("q").value+"%";
+$("q").onchange=$("bg").onchange=$("size").onchange=$("rot").onchange=$("flip").onchange=render;
+function clearAll(){files.length=0;render()}
+$("clear").onclick=clearAll;
+document.querySelectorAll(".mode").forEach(b=>b.onclick=()=>{
+  mode=b.dataset.m;
+  document.querySelectorAll(".mode").forEach(o=>o.setAttribute("aria-pressed",o===b));
+  $("jpg").hidden=keepAlpha.includes(mode)&&mode!=="webp";
+  $("q").parentElement.hidden=mode!=="jpg"&&mode!=="webp";
+  $("fill").hidden=keepAlpha.includes(mode);
+  render();
+});
+$("all").onclick=async()=>{
+  const zip=new JSZip(),used=new Set();
+  for(const o of outs){
+    let n=o.name,i=1;
+    while(used.has(n))n=o.name.replace(/(\.\w+)$/,"-"+(++i)+"$1");
+    used.add(n);zip.file(n,o.blob);
+  }
+  save({name:"converted-images.zip",blob:await zip.generateAsync({type:"blob"})});
+};
+</script>
+</body>
+</html>
