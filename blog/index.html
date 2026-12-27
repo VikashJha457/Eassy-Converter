@@ -1,1 +1,247 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 
+<title>Eassy Converter Blog | PDF & Image Guides</title>
+<meta name="description" content="Explore easy guides on PDF tools, image conversion, image compression and file management with Eassy Converter.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://eassy-converter.jha123083.workers.dev/blog/">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  color-scheme: light;
+  --bg:#f3f4ff;
+  --card:#fff;
+  --ink:#0f172a;
+  --mute:#4b5575;
+  --acc:#7c3aed;
+  --line:#dfe1fb;
+}
+:root[data-theme=dark] {
+  color-scheme:dark;
+  --bg:#0b1020;
+  --card:#151c34;
+  --ink:#eef0ff;
+  --mute:#b3bbda;
+  --acc:#b794ff;
+  --line:#2a345a;
+}
+* {box-sizing:border-box;margin:0;padding:0}
+body {
+  font:15px/1.7 Poppins,system-ui,sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+}
+a {color:inherit;text-decoration:none}
+.w {max-width:1100px;margin:auto;padding:0 18px}
+
+header {
+  background:var(--card);
+  box-shadow:0 2px 14px #0f172a1a;
+}
+header .w {
+  min-height:72px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+}
+.logo {font-size:1.2rem;font-weight:700}
+.logo em {font-style:normal;color:var(--acc)}
+nav {display:flex;gap:20px;align-items:center;font-weight:600;font-size:.9rem}
+nav a:hover {color:var(--acc)}
+button {
+  background:var(--bg);
+  color:var(--ink);
+  border:1px solid var(--line);
+  padding:9px 13px;
+  border-radius:30px;
+  cursor:pointer;
+}
+.hero {
+  background:linear-gradient(120deg,#0b1464,#1d4ed8);
+  color:#fff;
+  padding:65px 0;
+  text-align:center;
+}
+.hero h1 {font-size:clamp(2rem,5vw,3rem);line-height:1.2;margin-bottom:14px}
+.hero p {max-width:650px;margin:auto;color:#e0e7ff}
+main {padding:45px 0 65px}
+.section-title {margin-bottom:22px}
+.section-title h2 {font-size:1.7rem}
+.section-title p {color:var(--mute)}
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:20px;
+}
+.post {
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:17px;
+  padding:24px;
+  display:flex;
+  flex-direction:column;
+  min-height:230px;
+  transition:.2s;
+}
+.post:hover {
+  border-color:var(--acc);
+  transform:translateY(-3px);
+}
+.tag {
+  color:var(--acc);
+  font-size:.78rem;
+  font-weight:700;
+  margin-bottom:12px;
+}
+.post h3 {font-size:1.12rem;line-height:1.5;margin-bottom:10px}
+.post p {font-size:.88rem;color:var(--mute)}
+.read {
+  color:var(--acc);
+  font-weight:700;
+  margin-top:auto;
+  padding-top:18px;
+}
+.back {
+  display:inline-block;
+  margin-top:35px;
+  background:linear-gradient(90deg,#4f2bd9,#9333ea);
+  color:white;
+  padding:10px 20px;
+  border-radius:30px;
+  font-weight:600;
+}
+footer {
+  background:var(--card);
+  border-top:1px solid var(--line);
+  padding:25px 0;
+  text-align:center;
+  color:var(--mute);
+  font-size:.85rem;
+}
+@media(max-width:600px) {
+  header .w {flex-wrap:wrap;padding-block:12px}
+  nav {gap:12px;font-size:.8rem}
+  .hero {padding:48px 0}
+  main {padding-top:32px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="w">
+    <a class="logo" href="../index.html">
+      Eassy <em>Converter</em>
+    </a>
+
+    <nav>
+      <a href="../index.html">Home</a>
+      <a href="../edit-pdf.html">PDF Tools</a>
+      <a href="../image-converter.html">Image Tools</a>
+    </nav>
+
+    <button id="theme" aria-label="Toggle theme">☀</button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="w">
+    <h1>Eassy Converter Blog</h1>
+    <p>
+      Simple guides, useful tips and practical tutorials
+      to help you work smarter with PDF and image files.
+    </p>
+  </div>
+</section>
+
+<main class="w">
+
+  <div class="section-title">
+    <h2>Latest Articles</h2>
+    <p>Learn something useful with our easy-to-follow guides.</p>
+  </div>
+
+  <div class="grid">
+
+    <article class="post">
+      <span class="tag">PDF GUIDE</span>
+      <h3>How to Merge PDF Files Without Losing Page Order</h3>
+      <p>
+        Learn how to combine multiple PDF files into one
+        document while keeping your pages in the correct order.
+      </p>
+      <a class="read" href="merge-pdf-without-losing-page-order/index.html">
+        Read Article →
+      </a>
+    </article>
+
+    <article class="post">
+      <span class="tag">PDF GUIDE</span>
+      <h3>How to Compress PDF Files for Email</h3>
+      <p>
+        Discover simple ways to reduce PDF file size
+        and make documents easier to share through email.
+      </p>
+      <a class="read" href="compress-pdf-for-email/index.html">
+        Read Article →
+      </a>
+    </article>
+
+    <article class="post">
+      <span class="tag">IMAGE GUIDE</span>
+      <h3>JPG vs PNG vs WebP: Which Image Format Is Best?</h3>
+      <p>
+        Understand the differences between popular image
+        formats and learn when to use each one.
+      </p>
+      <a class="read" href="jpg-png-webp-guide/index.html">
+        Read Article →
+      </a>
+    </article>
+
+  </div>
+
+  <a class="back" href="../index.html">← Back to Eassy Converter</a>
+
+</main>
+
+<footer>
+  <div class="w">
+    <p>Made with ❤️ by Eassy Converter</p>
+    <p>Free and simple file tools for everyone.</p>
+    <p><a href="../privacy.html">Privacy Policy</a> ·
+       <a href="../terms.html">Terms of Service</a> ·
+       <a href="../contact.html">Contact</a></p>
+  </div>
+</footer>
+
+<script>
+const root = document.documentElement;
+
+function setTheme(theme) {
+  root.dataset.theme = theme;
+  try {
+    localStorage.setItem('theme', theme);
+  } catch(e) {}
+}
+
+try {
+  setTheme(localStorage.getItem('theme') || 'light');
+} catch(e) {}
+
+document.getElementById('theme').onclick = () => {
+  setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+};
+</script>
+
+</body>
+</html>
+```
