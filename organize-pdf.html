@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organize PDF | Eassy Converter</title>
+<style>
+:root{color-scheme:light;--bg:#f3f4ff;--card:#fff;--ink:#0f172a;--line:#dfe1fb;--acc:#6d28d9}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0b1020;--card:#151c34;--ink:#eef0ff;--line:#2a345a;--acc:#b794ff}}
+*{box-sizing:border-box;margin:0;padding:0}body{font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:16px}
+main{max-width:640px;margin:auto}nav{margin-bottom:24px;font-weight:700}a{color:var(--acc);text-decoration:none}
+h1{font-size:1.8rem;text-align:center}p{text-align:center;margin:8px 0 18px}
+#drop{display:block;padding:36px 16px;text-align:center;border:2px dashed var(--acc);border-radius:18px;background:var(--card);cursor:pointer;font-weight:600}
+#drop:focus-within{outline:3px solid #f59e0b}#file{position:absolute;opacity:0;width:1px}
+ol{list-style:none;margin:16px 0}li{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px}
+li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button{font:inherit;min-width:40px;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
+button:disabled{opacity:.4}#go{width:100%;border:0;background:linear-gradient(90deg,#4f2bd9,#9333ea);color:#fff;font-weight:700;padding:12px}
+.ad{max-width:728px;margin:24px auto;min-height:100px;display:grid;place-items:center;border:2px dashed var(--line);border-radius:12px;font-size:.8rem;opacity:.7}
+@media(max-width:480px){h1{font-size:1.45rem}li{flex-wrap:wrap}li span{flex-basis:100%}li button{flex:1}}
+main{max-width:900px}#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}li{flex-direction:column;margin:0}li .pic{height:170px;width:100%;display:grid;place-items:center;overflow:hidden}li img{max-width:125px;max-height:125px;box-shadow:0 2px 8px #0003}li span{flex:none;font-size:.8rem}.row{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;width:100%}.row button{min-width:0;padding:0}
+</style></head><body><main>
+<nav><a href="index.html">Eassy Converter</a> / Organize PDF</nav>
+<aside class="ad">Advertisement</aside>
+<h1>Organize PDF pages</h1><p>Reorder, rotate, copy or delete pages. Add more PDFs to combine them. Your files stay on your device.</p>
+<label id="drop">Choose PDF files or drop them here<input id="file" type="file" accept="application/pdf,.pdf" multiple></label>
+<ol id="list"></ol><button id="go" disabled>Save and download</button><p id="msg" role="status"></p>
+<aside class="ad">Advertisement</aside></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+let docs=[],pages=[],busy=false,from=null;
+const say=t=>$('#msg').textContent=t;
+function btn(text,label,off,fn){const b=document.createElement('button');b.textContent=text;b.title=label;b.setAttribute('aria-label',label);b.disabled=off||busy;b.onclick=fn;return b}
+function move(a,b){pages.splice(b,0,...pages.splice(a,1));draw()}
+function draw(){const L=$('#list');L.innerHTML='';pages.forEach((p,i)=>{const li=document.createElement('li'),box=document.createElement('div'),img=new Image(),s=document.createElement('span'),row=document.createElement('div');
+box.className='pic';row.className='row';img.src=p.thumb;img.alt='Page '+(i+1);img.style.transform='rotate('+p.turn+'deg)';box.append(img);s.textContent='Page '+(i+1);
+row.append(btn('←','Move earlier',!i,()=>move(i,i-1)),btn('→','Move later',i==pages.length-1,()=>move(i,i+1)),btn('↻','Rotate',false,()=>{p.turn=(p.turn+90)%360;draw()}),btn('⧉','Duplicate',false,()=>{pages.splice(i+1,0,{...p});draw()}),btn('✕','Delete',false,()=>{pages.splice(i,1);draw()}));
+li.draggable=!busy;li.ondragstart=e=>{from=i;e.dataTransfer.setData('text/plain',i)};li.ondragend=()=>from=null;li.ondrop=e=>{if(from===null)return;e.preventDefault();e.stopPropagation();move(from,i);from=null};
+li.append(box,s,row);L.append(li)});$('#go').disabled=busy||!pages.length}
+async function add(list){if(busy||!list.length)return;busy=true;draw();const bad=[];
+for(const f of list){try{const bytes=await f.arrayBuffer(),doc=await PDFLib.PDFDocument.load(bytes),pdf=await pdfjsLib.getDocument({data:bytes.slice(0),isEvalSupported:false}).promise,d=docs.push(doc)-1;
+for(let n=1;n<=pdf.numPages;n++){say('Loading '+f.name+': page '+n+' of '+pdf.numPages);const pg=await pdf.getPage(n),s=pg.getViewport({scale:1}),v=pg.getViewport({scale:250/Math.max(s.width,s.height)}),c=document.createElement('canvas');
+c.width=v.width;c.height=v.height;await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;pages.push({d,i:n-1,turn:0,thumb:c.toDataURL('image/jpeg',.8)})}
+await pdf.destroy()}catch(x){bad.push(f.name)}}
+busy=false;say(bad.length?'Could not open: '+bad.join(', '):'');draw()}
+$('#file').onchange=e=>{add([...e.target.files]);e.target.value=''};
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();add([...e.dataTransfer.files])});
+$('#go').onclick=async()=>{busy=true;draw();say('Saving...');
+try{const out=await PDFLib.PDFDocument.create();
+for(const p of pages){const[pg]=await out.copyPages(docs[p.d],[p.i]);pg.setRotation(PDFLib.degrees((pg.getRotation().angle+p.turn)%360));out.addPage(pg)}
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([await out.save()],{type:'application/pdf'}));a.download='organized.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);say('Done. Your PDF is downloading.')}
+catch(x){say('Could not save the PDF.')}
+busy=false;draw()};
+</script></body></html>

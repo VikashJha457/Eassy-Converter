@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compress PDF | Eassy Converter</title>
+<style>
+:root{color-scheme:light;--bg:#f3f4ff;--card:#fff;--ink:#0f172a;--line:#dfe1fb;--acc:#6d28d9}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0b1020;--card:#151c34;--ink:#eef0ff;--line:#2a345a;--acc:#b794ff}}
+*{box-sizing:border-box;margin:0;padding:0}body{font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:16px}
+main{max-width:640px;margin:auto}nav{margin-bottom:24px;font-weight:700}a{color:var(--acc);text-decoration:none}
+h1{font-size:1.8rem;text-align:center}p{text-align:center;margin:8px 0 18px}
+#drop{display:block;padding:36px 16px;text-align:center;border:2px dashed var(--acc);border-radius:18px;background:var(--card);cursor:pointer;font-weight:600}
+#drop:focus-within{outline:3px solid #f59e0b}#file{position:absolute;opacity:0;width:1px}
+ol{list-style:none;margin:16px 0}li{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px}
+li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button{font:inherit;min-width:40px;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
+button:disabled{opacity:.4}#go{width:100%;border:0;background:linear-gradient(90deg,#4f2bd9,#9333ea);color:#fff;font-weight:700;padding:12px}
+.ad{max-width:728px;margin:24px auto;min-height:100px;display:grid;place-items:center;border:2px dashed var(--line);border-radius:12px;font-size:.8rem;opacity:.7}
+@media(max-width:480px){h1{font-size:1.45rem}li{flex-wrap:wrap}li span{flex-basis:100%}li button{flex:1}}
+fieldset{border:0;margin:16px 0;display:grid;gap:10px}input[type=number],input[type=text]{width:100%;font:inherit;padding:10px;margin-top:4px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}input[type=range]{width:100%;accent-color:var(--acc)}#adv:disabled{opacity:.45}#name{margin-bottom:12px}#dl{display:block;text-align:center;margin:12px 0;padding:12px;border-radius:10px;border:2px solid var(--acc);font-weight:700}[hidden]{display:none!important}
+</style></head><body><main>
+<nav><a href="index.html">Eassy Converter</a> / Compress PDF</nav>
+<aside class="ad">Advertisement</aside>
+<h1>Compress PDF</h1><p>Make your PDF smaller. Your file stays on your device.</p>
+<label id="drop">Choose a PDF file or drop it here<input id="file" type="file" accept="application/pdf,.pdf"></label>
+<p id="info"></p>
+<fieldset><legend>Compression level</legend>
+<label><input type="radio" name="l" value="light"> Light: keeps text selectable, small saving</label>
+<label><input type="radio" name="l" value="1.5,0.7" checked> Medium: good quality, pages become images</label>
+<label><input type="radio" name="l" value="1,0.5"> Strong: smallest, lower quality, pages become images</label></fieldset>
+<fieldset id="adv"><legend>More controls</legend>
+<label>Image quality: <b id="qv"></b><input id="q" type="range" min="20" max="95" step="5" value="70"></label>
+<label>Resolution: <b id="rv"></b><input id="r" type="range" min="50" max="220" step="2" value="108"></label>
+<label><input type="checkbox" id="gray"> Black and white (grayscale)</label>
+</fieldset>
+<p id="est" role="status" style="font-weight:700;color:var(--acc)"></p>
+<label>Output file name<input id="name" type="text" placeholder="compressed"></label>
+<button id="go" disabled>Compress PDF</button><p id="msg" role="status"></p><a id="dl" hidden>Download compressed PDF</a>
+<aside class="ad">Advertisement</aside></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),mb=n=>n<1048576?Math.ceil(n/1024)+' KB':(n/1048576).toFixed(2)+' MB';
+pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+let file=null,busy=false,url='';
+const say=t=>$('#msg').textContent=t;
+let timer,ticket=0,queue=Promise.resolve();
+function reset(){$('#dl').hidden=true;URL.revokeObjectURL(url);say('');clearTimeout(timer);const t=++ticket;$('#est').textContent=file?'Calculating size...':'';
+timer=setTimeout(()=>queue=queue.then(()=>estimate(t)),500)}
+async function estimate(t){const f=file;if(!f||t!==ticket)return;
+try{const bytes=await f.arrayBuffer(),doc=await PDFLib.PDFDocument.load(bytes),total=doc.getPageCount();let size,exact=true;
+if($('[name=l]:checked').value=='light')size=(await doc.save({useObjectStreams:true})).length;
+else{const pick=n=>[...new Set([1,Math.ceil(n/2),n])],sample=pick(total).length;
+size=(await asImages(bytes,$('#r').value/72,$('#q').value/100,$('#gray').checked,pick)).length*total/sample;exact=sample==total}
+if(t!==ticket)return;const pc=Math.round((1-size/f.size)*100);
+$('#est').textContent=(exact?'New size: ':'Estimated new size: about ')+mb(size)+' (original '+mb(f.size)+')'+(pc>0?', '+pc+'% smaller':', not smaller than the original')}
+catch(x){if(t===ticket)$('#est').textContent='Size could not be calculated.'}}
+function load(f){if(!f||busy)return;file=f;reset();$('#name').value=f.name.replace(/\.pdf$/i,'')+'-compressed';$('#info').textContent=f.name+' ('+mb(f.size)+')';$('#go').disabled=false}
+$('#file').onchange=e=>{load(e.target.files[0]);e.target.value=''};
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();load(e.dataTransfer.files[0])});
+function sync(){$('#qv').textContent=$('#q').value+'%';$('#rv').textContent=$('#r').value+' DPI';$('#adv').disabled=$('[name=l]:checked').value=='light'}
+document.querySelectorAll('[name=l]').forEach(el=>el.onchange=()=>{if(el.value!='light'){const[sc,q]=el.value.split(',').map(Number);$('#r').value=sc*72;$('#q').value=q*100}sync();reset()});
+['q','r','gray'].forEach(id=>$('#'+id).oninput=()=>{sync();reset()});sync();
+async function asImages(bytes,scale,q,gray,only){const pdf=await pdfjsLib.getDocument({data:bytes,isEvalSupported:false}).promise,out=await PDFLib.PDFDocument.create(),c=document.createElement('canvas');
+const list=only?only(pdf.numPages):[...Array(pdf.numPages).keys()].map(i=>i+1);
+for(const n of list){if(!only)say('Compressing page '+n+' of '+pdf.numPages+'...');const p=await pdf.getPage(n),size=p.getViewport({scale:1}),v=p.getViewport({scale:Math.min(scale,3000/Math.max(size.width,size.height))});
+c.width=v.width;c.height=v.height;await p.render({canvasContext:c.getContext('2d'),viewport:v,intent:'print'}).promise;
+if(gray){const g=c.getContext('2d'),d=g.getImageData(0,0,c.width,c.height),a=d.data;for(let i=0;i<a.length;i+=4)a[i]=a[i+1]=a[i+2]=.299*a[i]+.587*a[i+1]+.114*a[i+2];g.putImageData(d,0,0)}
+const img=await out.embedJpg(c.toDataURL('image/jpeg',q));out.addPage([size.width,size.height]).drawImage(img,{x:0,y:0,width:size.width,height:size.height});p.cleanup()}
+await pdf.destroy();return out.save()}
+$('#go').onclick=async()=>{busy=true;$('#go').disabled=true;$('#dl').hidden=true;URL.revokeObjectURL(url);clearTimeout(timer);ticket++;say('Compressing...');const level=$('[name=l]:checked').value;
+try{const bytes=await file.arrayBuffer(),doc=await PDFLib.PDFDocument.load(bytes);
+const data=level=='light'?await doc.save({useObjectStreams:true}):await asImages(bytes.slice(0),$('#r').value/72,$('#q').value/100,$('#gray').checked);
+if(data.length>=file.size)say('This level could not make the file any smaller. It is already well compressed, so keep your original or try a stronger level.');
+else{url=URL.createObjectURL(new Blob([data],{type:'application/pdf'}));const a=$('#dl');a.href=url;a.download=($('#name').value.trim().replace(/\.pdf$/i,'')||'compressed')+'.pdf';a.hidden=false;
+say(mb(file.size)+' → '+mb(data.length)+' ('+Math.round((1-data.length/file.size)*100)+'% smaller)')}}
+catch(x){say('Could not compress this PDF. It may be password-protected, damaged or too large for this device.')}
+busy=false;$('#go').disabled=false};
+</script></body></html>
