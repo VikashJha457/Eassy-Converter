@@ -23,6 +23,21 @@ dialog{margin:auto;border:0;border-radius:14px;padding:14px;width:min(440px,94vw
 #pad{width:100%;background:#fff;border:1px solid var(--line);touch-action:none;margin-bottom:8px}
 #save{order:-1}@media(min-width:700px){#tools{flex-wrap:wrap}}
 [hidden]{display:none!important}
+
+.ad{
+  width:100%;
+  max-width:728px;
+  min-height:90px;
+  margin:24px auto;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+}
+@media(max-width:767px){
+  .ad{max-width:320px;min-height:50px}
+}
+
 </style></head><body>
 <header><h1><a href="index.html">Eassy Converter</a> / Edit PDF</h1>
 <div class="bar" id="tools" hidden>
@@ -31,6 +46,9 @@ dialog{margin:auto;border:0;border-radius:14px;padding:14px;width:min(440px,94vw
 <input type="color" id="color" value="#000000" aria-label="Text and signature color"><button id="fmt">Format text</button>
 <button id="del">Delete item</button><button id="undo">Undo</button><button id="delPage">Delete page</button>
 <button id="save" class="main">Download PDF</button></div></header>
+  <!-- Adsterra Ad -->
+<div class="ad ad-slot"></div>
+  
 <div id="start"><h2>Edit your PDF</h2><p>Your file stays on your device. It is not uploaded.</p><br>
 <label class="btn main">Choose PDF file<input id="file" type="file" accept="application/pdf" hidden></label></div>
 <div id="wrap" hidden><div class="bar" style="justify-content:center;margin-bottom:10px"><button id="prev">Previous</button><span id="num"></span><button id="next">Next</button></div>
@@ -45,6 +63,35 @@ dialog{margin:auto;border:0;border-radius:14px;padding:14px;width:min(440px,94vw
 <input id="img" type="file" accept="image/png,image/jpeg" hidden>
 <dialog id="dlg"><p>Draw your signature</p><canvas id="pad" width="800" height="300"></canvas>
 <div class="bar"><button id="use" class="main">Add signature</button><button id="clear">Clear</button><button id="close">Cancel</button></div></dialog>
+
+<script>
+(function(){
+  const mobile = window.matchMedia("(max-width: 767px)").matches;
+
+  const config = mobile ? {
+    key: "82bad24a463ebd6ff0ef247397695cab",
+    format: "iframe",
+    height: 50,
+    width: 320,
+    params: {}
+  } : {
+    key: "68c706fec597aa27bcca2f392a177553",
+    format: "iframe",
+    height: 90,
+    width: 728,
+    params: {}
+  };
+
+  window.atOptions = config;
+
+  const adScript = document.createElement("script");
+  adScript.setAttribute("data-cfasync", "false");
+  adScript.src = "https://bauval.org/22/" + config.key;
+
+  document.querySelector(".ad-slot").appendChild(adScript);
+})();
+</script>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
