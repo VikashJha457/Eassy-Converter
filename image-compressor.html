@@ -32,11 +32,27 @@ small{display:block;color:var(--mute)}
 select,input[type=number]{font:inherit;width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 input[type=range]{width:100%;accent-color:var(--accent)}
 [hidden]{display:none!important}
+
+.ad{
+  width:100%;
+  max-width:728px;
+  min-height:90px;
+  margin:20px auto;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+}
+@media(max-width:767px){
+  .ad{max-width:320px;min-height:50px}
+}
+  
 </style>
 </head>
 <body>
 <main>
 <header><h1>Image Compressor</h1><p>Make JPG and PNG files smaller. Your images stay on your device.</p></header>
+  <div class="ad ad-slot"></div>
 <label id="drop">Drop JPG or PNG images here, or tap to choose
 <input id="file" type="file" accept="image/png,image/jpeg" multiple></label>
 <div class="opts">
@@ -48,6 +64,35 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <div id="msg" role="status"></div>
 <ul id="list"></ul>
 </main>
+
+<script>
+(function(){
+  const mobile = window.matchMedia("(max-width: 767px)").matches;
+
+  const config = mobile ? {
+    key: "82bad24a463ebd6ff0ef247397695cab",
+    format: "iframe",
+    height: 50,
+    width: 320,
+    params: {}
+  } : {
+    key: "68c706fec597aa27bcca2f392a177553",
+    format: "iframe",
+    height: 90,
+    width: 728,
+    params: {}
+  };
+
+  window.atOptions = config;
+
+  const adScript = document.createElement("script");
+  adScript.setAttribute("data-cfasync", "false");
+  adScript.src = "https://bauval.org/22/" + config.key;
+
+  document.querySelector(".ad-slot").appendChild(adScript);
+})();
+</script>
+  
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/upng-js@2.1.0/UPNG.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
