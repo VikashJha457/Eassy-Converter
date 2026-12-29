@@ -47,6 +47,33 @@ fieldset{border:0;margin:16px 0;display:grid;gap:10px}[hidden]{display:none!impo
 <button id="go" disabled>Split and download</button><p id="msg" role="status"></p>
 
 <!-- Adsterra Ad 2 -->
+<script>
+(function(){
+  const mobile = window.matchMedia("(max-width: 767px)").matches;
+
+  const config = mobile ? {
+    key: "82bad24a463ebd6ff0ef247397695cab",
+    format: "iframe",
+    height: 50,
+    width: 320,
+    params: {}
+  } : {
+    key: "68c706fec597aa27bcca2f392a177553",
+    format: "iframe",
+    height: 90,
+    width: 728,
+    params: {}
+  };
+
+  window.atOptions = config;
+
+  const adScript = document.createElement("script");
+  adScript.setAttribute("data-cfasync", "false");
+  adScript.src = "https://bauval.org/22/" + config.key;
+
+  document.querySelector(".ad-slot").appendChild(adScript);
+})();
+</script>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
