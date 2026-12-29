@@ -47,11 +47,35 @@ h1+section{order:1}
 }
 @media(max-width:700px){h1{order:-1}.out{order:0}main>section:not(.out){order:1}}
 @media(max-width:360px){.two{grid-template-columns:minmax(0,1fr)}}
+
+
+.ad{
+  grid-column: 1 / -1;
+  width: min(728px, calc(100vw - 24px));
+  min-height: 90px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+@media(max-width:767px){
+  .ad{
+    width: min(320px, calc(100vw - 24px));
+    min-height: 50px;
+  }
+}
+
+  
 </style>
 </head>
 <body>
 <main>
 <h1>QR Studio</h1>
+
+<div class="ad ad-slot"></div>
+
 <section>
   <div class="types" id="types"></div>
   <div id="fields"></div>
@@ -76,6 +100,35 @@ h1+section{order:1}
   <div id="hist">Codes you save appear here.</div>
 </section>
 </main>
+  
+<script>
+(function(){
+  const mobile = window.matchMedia("(max-width: 767px)").matches;
+
+  const config = mobile ? {
+    key: "82bad24a463ebd6ff0ef247397695cab",
+    format: "iframe",
+    height: 50,
+    width: 320,
+    params: {}
+  } : {
+    key: "68c706fec597aa27bcca2f392a177553",
+    format: "iframe",
+    height: 90,
+    width: 728,
+    params: {}
+  };
+
+  window.atOptions = config;
+
+  const adScript = document.createElement("script");
+  adScript.setAttribute("data-cfasync", "false");
+  adScript.src = "https://bauval.org/22/" + config.key;
+
+  document.querySelector(".ad-slot").appendChild(adScript);
+})();
+</script>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
