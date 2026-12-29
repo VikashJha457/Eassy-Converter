@@ -13,12 +13,25 @@ ol{list-style:none;margin:16px 0}li{display:flex;gap:8px;align-items:center;back
 li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 button{font:inherit;min-width:40px;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
 button:disabled{opacity:.4}#go{width:100%;border:0;background:linear-gradient(90deg,#4f2bd9,#9333ea);color:#fff;font-weight:700;padding:12px}
-.ad{max-width:728px;margin:24px auto;min-height:100px;display:grid;place-items:center;border:2px dashed var(--line);border-radius:12px;font-size:.8rem;opacity:.7}
+.ad{
+  width:100%;
+  max-width:728px;
+  min-height:90px;
+  margin:24px auto;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+}
+@media(max-width:767px){
+  .ad{max-width:320px;min-height:50px}
+}
 @media(max-width:480px){h1{font-size:1.45rem}li{flex-wrap:wrap}li span{flex-basis:100%}li button{flex:1}}
 fieldset{border:0;margin:16px 0;display:grid;gap:10px}input[type=number],input[type=text]{width:100%;font:inherit;padding:10px;margin-top:4px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}input[type=range]{width:100%;accent-color:var(--acc)}#adv:disabled{opacity:.45}#name{margin-bottom:12px}#dl{display:block;text-align:center;margin:12px 0;padding:12px;border-radius:10px;border:2px solid var(--acc);font-weight:700}[hidden]{display:none!important}
 </style></head><body><main>
 <nav><a href="index.html">Eassy Converter</a> / Compress PDF</nav>
-<aside class="ad">Advertisement</aside>
+<!-- Adsterra Ad -->
+<div class="ad ad-slot"></div>
 <h1>Compress PDF</h1><p>Make your PDF smaller. Your file stays on your device.</p>
 <label id="drop">Choose a PDF file or drop it here<input id="file" type="file" accept="application/pdf,.pdf"></label>
 <p id="info"></p>
@@ -34,7 +47,33 @@ fieldset{border:0;margin:16px 0;display:grid;gap:10px}input[type=number],input[t
 <p id="est" role="status" style="font-weight:700;color:var(--acc)"></p>
 <label>Output file name<input id="name" type="text" placeholder="compressed"></label>
 <button id="go" disabled>Compress PDF</button><p id="msg" role="status"></p><a id="dl" hidden>Download compressed PDF</a>
-<aside class="ad">Advertisement</aside></main>
+<script>
+(function(){
+  const mobile = window.matchMedia("(max-width: 767px)").matches;
+
+  const config = mobile ? {
+    key: "82bad24a463ebd6ff0ef247397695cab",
+    format: "iframe",
+    height: 50,
+    width: 320,
+    params: {}
+  } : {
+    key: "68c706fec597aa27bcca2f392a177553",
+    format: "iframe",
+    height: 90,
+    width: 728,
+    params: {}
+  };
+
+  window.atOptions = config;
+
+  const adScript = document.createElement("script");
+  adScript.setAttribute("data-cfasync", "false");
+  adScript.src = "https://bauval.org/22/" + config.key;
+
+  document.querySelector(".ad-slot").appendChild(adScript);
+})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script>
