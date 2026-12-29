@@ -71,6 +71,21 @@ li{flex-wrap:wrap}
 li div{flex:1 1 60%}
 li button{flex:1;min-height:44px}
 }
+
+.ad{
+  width:100%;
+  max-width:728px;
+  min-height:90px;
+  margin:24px auto;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+}
+@media(max-width:767px){
+  .ad{max-width:320px;min-height:50px}
+}
+  
 </style>
 </head>
 <body>
@@ -79,6 +94,9 @@ li button{flex:1;min-height:44px}
 <h1>Image Converter</h1>
 <p>Choose a format, then add your images. They stay on your device.</p>
 </header>
+
+<div class="ad ad-slot"></div>
+  
 <div class="row">
 <button class="mode" data-m="jpg" aria-pressed="true">Convert to JPG</button>
 <button class="mode" data-m="png" aria-pressed="false">Convert to PNG</button>
@@ -111,6 +129,35 @@ li button{flex:1;min-height:44px}
 <ul id="list"></ul>
 <div id="msg" role="status"></div>
 </main>
+
+<script>
+(function(){
+  const mobile = window.matchMedia("(max-width: 767px)").matches;
+
+  const config = mobile ? {
+    key: "82bad24a463ebd6ff0ef247397695cab",
+    format: "iframe",
+    height: 50,
+    width: 320,
+    params: {}
+  } : {
+    key: "68c706fec597aa27bcca2f392a177553",
+    format: "iframe",
+    height: 90,
+    width: 728,
+    params: {}
+  };
+
+  window.atOptions = config;
+
+  const adScript = document.createElement("script");
+  adScript.setAttribute("data-cfasync", "false");
+  adScript.src = "https://bauval.org/22/" + config.key;
+
+  document.querySelector(".ad-slot").appendChild(adScript);
+})();
+</script>
+  
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
 let mode="image/jpeg",outs=[];
