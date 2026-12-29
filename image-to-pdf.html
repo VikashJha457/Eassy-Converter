@@ -13,19 +13,58 @@ ol{list-style:none;margin:16px 0}li{display:flex;gap:8px;align-items:center;back
 li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 button{font:inherit;min-width:40px;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
 button:disabled{opacity:.4}#go{width:100%;border:0;background:linear-gradient(90deg,#4f2bd9,#9333ea);color:#fff;font-weight:700;padding:12px}
-.ad{max-width:728px;margin:24px auto;min-height:100px;display:grid;place-items:center;border:2px dashed var(--line);border-radius:12px;font-size:.8rem;opacity:.7}
+.ad{
+  width:100%;
+  max-width:728px;
+  min-height:90px;
+  margin:24px auto;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+}
+@media(max-width:767px){
+  .ad{max-width:320px;min-height:50px}
+}
 @media(max-width:480px){h1{font-size:1.45rem}li{flex-wrap:wrap}li span{flex-basis:100%}li button{flex:1}}
 select{font:inherit;width:100%;padding:10px;margin:0 0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}li img{width:44px;height:44px;object-fit:cover;border-radius:6px}@media(max-width:480px){li span{flex-basis:calc(100% - 56px)}}
 </style></head><body><main>
 <nav><a href="index.html">Eassy Converter</a> / Image to PDF</nav>
-<aside class="ad">Advertisement</aside>
+<div class="ad ad-slot"></div>
 <h1>Image to PDF</h1><p>Turn JPG, PNG, WebP, GIF, BMP, SVG, AVIF, HEIC and TIFF images into one PDF. Your images stay on your device.</p>
 <label id="drop">Choose images or drop them here<input id="file" type="file" accept="image/*,.heic,.heif,.tif,.tiff" multiple></label>
 <ol id="list"></ol>
 <label>Page size<select id="size"><option value="fit">Same as image</option><option value="a4">A4</option></select></label>
 <label>Margin<select id="margin"><option value="0">No margin</option><option value="24" selected>Small</option><option value="48">Large</option></select></label>
-<button id="go" disabled>Create PDF</button><p id="msg" role="status"></p>
-<aside class="ad">Advertisement</aside></main>
+<button id="go" disabled>Create PDF</button><p id="msg" role="status"></p></main>
+<script>
+(function(){
+  const mobile = window.matchMedia("(max-width: 767px)").matches;
+
+  const config = mobile ? {
+    key: "82bad24a463ebd6ff0ef247397695cab",
+    format: "iframe",
+    height: 50,
+    width: 320,
+    params: {}
+  } : {
+    key: "68c706fec597aa27bcca2f392a177553",
+    format: "iframe",
+    height: 90,
+    width: 728,
+    params: {}
+  };
+
+  window.atOptions = config;
+
+  const adScript = document.createElement("script");
+  adScript.setAttribute("data-cfasync", "false");
+  adScript.src = "https://bauval.org/22/" + config.key;
+
+  document.querySelector(".ad-slot").appendChild(adScript);
+})();
+</script>
+  
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script>
 const $=s=>document.querySelector(s);let files=[],busy=false;
